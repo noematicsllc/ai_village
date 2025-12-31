@@ -618,6 +618,44 @@ export class StructuredPromptBuilder {
         }
       }
 
+      // Show soil health for agents with crop rotation research
+      const research = entity?.components.get('research') as { completed?: string[] } | undefined;
+      const hasCropRotationKnowledge = research?.completed?.includes('agriculture_iii') || false;
+
+      if (hasCropRotationKnowledge && vision?.x !== undefined && vision?.y !== undefined) {
+        const worldWithTiles = world as { getTileAt?: (x: number, y: number) => any };
+        if (typeof worldWithTiles.getTileAt === 'function') {
+          const soilSamples: string[] = [];
+
+          // Check nearby tiles (3x3 grid around agent)
+          for (let dx = -1; dx <= 1; dx++) {
+            for (let dy = -1; dy <= 1; dy++) {
+              const tile = worldWithTiles.getTileAt(vision.x + dx, vision.y + dy);
+              if (tile && tile.tilled && tile.nutrients) {
+                const n = Math.round(tile.nutrients.nitrogen);
+                const p = Math.round(tile.nutrients.phosphorus);
+                const k = Math.round(tile.nutrients.potassium);
+
+                // Categorize soil health
+                const avgNutrient = (n + p + k) / 3;
+                let quality = 'poor';
+                if (avgNutrient >= 70) quality = 'excellent';
+                else if (avgNutrient >= 50) quality = 'good';
+                else if (avgNutrient >= 30) quality = 'fair';
+
+                soilSamples.push(`(${vision.x + dx},${vision.y + dy}): ${quality} (N:${n} P:${p} K:${k})`);
+              }
+            }
+          }
+
+          if (soilSamples.length > 0) {
+            context += `\n**Soil Analysis (Crop Rotation Knowledge):**\n`;
+            context += `Nitrogen-fixing crops (beans, peas) restore nitrogen. Heavy feeders (wheat, potato) deplete nutrients.\n`;
+            context += `Nearby soil: ${soilSamples.join('; ')}\n`;
+          }
+        }
+      }
+
       if (agentCount === 0 && resourceCount === 0 && plantCount === 0) {
         context += '- The area around you is empty\n';
       }

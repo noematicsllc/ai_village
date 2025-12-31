@@ -289,6 +289,10 @@ export function calculateFarmingUtilities(context: FarmingContext): FarmingUtili
     if (context.seedCount >= 10 && context.plantableTileCount >= 5) {
       utilities.plant = 0.95;
     }
+
+    // NOTE: Crop rotation seed selection happens in PlantBehavior based on soil N/P/K levels.
+    // Agents with agriculture_iii research see soil nutrients in their LLM prompts
+    // and can strategically choose nitrogen-fixing crops (beans, peas) for depleted soil.
   }
 
   // === WATER UTILITY ===
