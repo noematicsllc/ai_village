@@ -102,7 +102,14 @@ export const GRASS: PlantSpecies = {
   optimalMoistureRange: [30, 80],
   preferredSeasons: ['spring', 'summer', 'fall'],
 
-  properties: {},
+  properties: {
+    environmental: {
+      soilEffects: {
+        nitrogenFixer: false,
+        fertilityOnDecay: 2 // Grass returns minimal nutrients
+      }
+    }
+  },
 
   sprites: {
     seed: 'grass-seed',
@@ -378,6 +385,10 @@ export const BERRY_BUSH: PlantSpecies = {
     environmental: {
       companionEffects: {
         attracts: ['bird', 'squirrel']
+      },
+      soilEffects: {
+        nitrogenFixer: false,
+        fertilityOnDecay: 6 // Berry bushes add moderate nutrients when composted
       }
     }
   },

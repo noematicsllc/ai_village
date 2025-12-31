@@ -420,6 +420,66 @@ export class PlantSystem implements System {
   }
 
   /**
+   * Apply nitrogen fixation for legume plants
+   * Legumes restore nitrogen to soil while actively growing
+   */
+  private applyNitrogenFixation(plant: PlantComponent, species: PlantSpecies, world: World): void {
+    // Check if plant has nitrogen fixing capability
+    const soilEffects = species.properties?.environmental?.soilEffects;
+    if (!soilEffects?.nitrogenFixer) {
+      return; // Not a nitrogen fixer
+    }
+
+    // Only fix nitrogen during active growth stages
+    const activeStages = ['vegetative', 'flowering', 'fruiting'];
+    if (!activeStages.includes(plant.stage)) {
+      return; // Not in an active growth stage
+    }
+
+    // Check plant health - unhealthy plants fix less nitrogen
+    if (plant.health < 30) {
+      return; // Too unhealthy to fix nitrogen
+    }
+
+    // Access tile to update nitrogen
+    const worldWithTiles = world as { getTileAt?: (x: number, y: number) => any };
+    if (typeof worldWithTiles.getTileAt !== 'function') {
+      return; // No tile access available
+    }
+
+    const tile = worldWithTiles.getTileAt(plant.position.x, plant.position.y);
+    if (!tile || !tile.nutrients) {
+      return; // Tile doesn't exist or has no nutrients
+    }
+
+    // Calculate nitrogen fixation rate (per hour)
+    // Healthy legumes fix 0.5-1.0 nitrogen per hour
+    const healthFactor = plant.health / 100;
+    const fixationRate = 0.5 + (healthFactor * 0.5); // 0.5 - 1.0 per hour
+
+    // Add nitrogen to soil (cap at 100)
+    const oldNitrogen = tile.nutrients.nitrogen;
+    tile.nutrients.nitrogen = Math.min(100, tile.nutrients.nitrogen + fixationRate);
+
+    // Emit event if significant nitrogen was added
+    if (tile.nutrients.nitrogen - oldNitrogen >= 0.1) {
+      const entityId = this.plantEntityIds.get(plant) || 'unknown';
+      this.eventBus.emit({
+        type: 'soil:nitrogenFixed',
+        source: 'plant-system',
+        data: {
+          x: plant.position.x,
+          y: plant.position.y,
+          plantId: entityId,
+          speciesId: plant.speciesId,
+          nitrogenAdded: tile.nutrients.nitrogen - oldNitrogen,
+          newNitrogen: tile.nutrients.nitrogen
+        }
+      });
+    }
+  }
+
+  /**
    * Hourly plant update - called every game hour
    */
   private updatePlantHourly(
@@ -484,6 +544,11 @@ export class PlantSystem implements System {
     const growthAmount = this.calculateGrowthProgress(plant, species, environment, world, entityId);
     const hourlyGrowth = (growthAmount / 24) * hoursElapsed;
     plant.stageProgress += hourlyGrowth;
+
+    // Apply nitrogen fixation for legumes (per hour elapsed)
+    for (let i = 0; i < hoursElapsed; i++) {
+      this.applyNitrogenFixation(plant, species, world);
+    }
 
     // Emit nutrient consumption
     this.eventBus.emit({

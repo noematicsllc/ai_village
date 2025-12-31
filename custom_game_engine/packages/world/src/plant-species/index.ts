@@ -1,12 +1,12 @@
 import type { PlantSpecies } from '@ai-village/core';
-// import { BASE_CROPS } from './base-crops.js'; // WIP - disabled
+import { BASE_CROPS } from './base-crops.js';
 import { WILD_PLANTS } from './wild-plants.js';
 import { MEDICINAL_PLANTS } from './medicinal-plants.js';
 import { MAGICAL_PLANTS } from './magical-plants.js';
 
 // All plant species
 const ALL_SPECIES: PlantSpecies[] = [
-  /* ...BASE_CROPS, */
+  ...BASE_CROPS,
   ...WILD_PLANTS,
   ...MEDICINAL_PLANTS,
   ...MAGICAL_PLANTS
@@ -80,9 +80,8 @@ export function getMagicalPlants(): PlantSpecies[] {
 }
 
 // Re-export species arrays
-// export { BASE_CROPS, WILD_PLANTS }; // WIP - BASE_CROPS disabled
-export { WILD_PLANTS, MEDICINAL_PLANTS, MAGICAL_PLANTS };
-// export * from './base-crops.js'; // WIP - disabled
+export { BASE_CROPS, WILD_PLANTS, MEDICINAL_PLANTS, MAGICAL_PLANTS };
+export * from './base-crops.js';
 export * from './wild-plants.js';
 export * from './medicinal-plants.js';
 export * from './magical-plants.js';

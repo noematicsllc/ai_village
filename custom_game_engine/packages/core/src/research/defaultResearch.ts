@@ -217,8 +217,8 @@ export const TIER_2_RESEARCH: ResearchDefinition[] = [
 export const TIER_3_RESEARCH: ResearchDefinition[] = [
   defineResearch(
     'agriculture_iii',
-    'Greenhouse Cultivation',
-    'Learn to grow crops in controlled environments.',
+    'Crop Rotation & Soil Science',
+    'Learn advanced soil management through crop rotation. Understand how different plants affect soil nutrients, allowing strategic planting to maintain fertility without constant tilling.',
     'agriculture',
     3,
     {
@@ -226,8 +226,9 @@ export const TIER_3_RESEARCH: ResearchDefinition[] = [
       prerequisites: ['agriculture_ii'],
       requiredBuilding: 'library',
       unlocks: [
-        { type: 'building', buildingId: 'greenhouse' },
-        { type: 'crop', cropId: 'hybrid_wheat' },
+        { type: 'knowledge', knowledgeId: 'crop_rotation' },
+        { type: 'knowledge', knowledgeId: 'soil_chemistry' },
+        { type: 'ability', abilityId: 'analyze_soil_nutrients' },
       ],
     }
   ),

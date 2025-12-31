@@ -177,6 +177,14 @@ export interface GameEventMap {
     oldMoisture: number;
     newMoisture: number;
   };
+  'soil:nitrogenFixed': {
+    x: number;
+    y: number;
+    plantId: EntityId;
+    speciesId: string;
+    nitrogenAdded: number;
+    newNitrogen: number;
+  };
 
   // === Action-specific Events ===
   'action:till': {
